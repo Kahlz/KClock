@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tanggal Digital</title>
+<style>
+:root{--bg:#000000;--card:#0d1122;--acc:#37d5ff;--txt:#eaf2ff;--mut:#7b86a8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,monospace;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.wrap{max-width:520px;width:100%}
+.clock{font-size:clamp(3rem,15vw,6rem);font-weight:700;text-align:center;letter-spacing:2px;font-variant-numeric:tabular-nums;line-height:1;margin-bottom:8px;color:var(--acc);text-shadow:0 0 30px rgba(55,213,255,.4)}
+.date{font-size:clamp(1rem,4vw,1.4rem);text-align:center;color:var(--mut);margin-bottom:22px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border:1px solid #1a2038;border-radius:14px;padding:14px}
+.card.full{grid-column:1/-1}
+.card h3{font-size:.85rem;color:var(--mut);font-weight:600;margin-bottom:8px}
+.pct{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:#1a2038;border-radius:3px;margin-top:8px;overflow:hidden}
+.bar>div{height:100%;background:var(--acc);border-radius:3px;transition:width .4s linear}
+.note{text-align:center;color:var(--mut);font-size:.75rem;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="clock" id="clock">--:--:--</div>
+<div class="date" id="date">-- -- ----</div>
+<div class="grid">
+<div class="card"><h3>Year</h3><div class="pct" id="y">0%</div><div class="bar"><div id="yb"></div></div></div>
+<div class="card"><h3>Month</h3><div class="pct" id="m">0%</div><div class="bar"><div id="mb"></div></div></div>
+<div class="card"><h3>Week</h3><div class="pct" id="w">0%</div><div class="bar"><div id="wb"></div></div></div>
+<div class="card"><h3>Day</h3><div class="pct" id="d">0%</div><div class="bar"><div id="db"></div></div></div>
+<div class="card"><h3>Hour</h3><div class="pct" id="h">0%</div><div class="bar"><div id="hb"></div></div></div>
+<div class="card"><h3>Minute</h3><div class="pct" id="mi">0%</div><div class="bar"><div id="mib"></div></div></div>
+<script>
+function pct(x,t){return Math.min(100,Math.max(0,x/t*100));}
+function setPct(el,bar,v){document.getElementById(el).textContent=v.toFixed(1)+'%';document.getElementById(bar).style.width=v+'%';}
+function tick(){
+const n=new Date();
+document.getElementById('clock').textContent=n.toLocaleTimeString('en-US',{hour12:false});
+document.getElementById('date').textContent=n.toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const s=n.getSeconds(),m=n.getMinutes(),h=n.getHours();
+const dm=n.getDate();
+const daysInMonth=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();
+const secInDay=h*3600+m*60+s;
+
+setPct('mi','mib',pct(s,60));
+setPct('h','hb',pct(m*60+s,3600));
+setPct('w','wb',pct(((n.getDay()+6)%7)*86400+secInDay,604800));
+setPct('d','db',pct(secInDay,86400));
+setPct('m','mb',pct((dm-1)*86400+secInDay,daysInMonth*86400));
+const yStart=new Date(n.getFullYear(),0,1);
+const yEnd=new Date(n.getFullYear()+1,0,1);
+const yearPct=(n-yStart)/(yEnd-yStart)*100;
+document.getElementById('y').textContent=yearPct.toFixed(1)+'%';
+document.getElementById('yb').style.width=yearPct+'%';
+requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>
