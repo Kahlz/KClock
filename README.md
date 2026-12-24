@@ -1,5 +1,9 @@
 # KClock — Android Clock APK
 
+<p align="center">
+  <img src="app_icon.png" width="120" alt="KClock app icon">
+</p>
+
 A lightweight Android wrapper around `KClock` (digital clock with progress bars for year/month/week/day/hour/minute). Loads `index.html` locally inside a full-screen WebView — no network needed.
 
 ## What it does
